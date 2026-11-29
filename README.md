@@ -1,4 +1,6 @@
 <h1 align="center">BLACKARCH OPS | VM Hardening Guide</h1>
+
+<p align="center"><img src="blackarch-vm-hardening-banner.png" alt="BLACKARCH OPS VM Hardening Guide banner" width="100%"></p>
 <p align="center"><strong>Linux Security · Isolation · Audit · Recovery</strong></p>
 
 <p align="center">
