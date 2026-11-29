@@ -56,6 +56,37 @@ bash scripts/vm-audit-readonly.sh
 
 This helper does not invoke `sudo`, install packages, restart services, or change networking. It checks OS identity, a virtualization heuristic, interfaces, listening sockets, running service names, and basic security-service status. **Output may contain private hostnames, IP addresses, or paths. Sanitize it before publication.** This is inventory, not a compliance certificate.
 
+## Example audit report
+
+Run the audit as an unprivileged user inside your isolated guest. To make the run reproducible, record the date, the BlackArch image release, the hypervisor product and version from your VM manager, and the guide's commit SHA (run `git rev-parse HEAD` in the checkout). The audit itself records the guest kernel and attempts to detect the virtualization type.
+
+The following fictional excerpt illustrates the output format. Bracketed placeholders mark details to capture locally or redact before sharing.
+
+```text
+[OS]
+NAME="BlackArch Linux"
+[kernel and architecture from uname]
+
+[Virtualization detection (heuristic)]
+kvm
+
+[Interfaces (may contain private network details)]
+lo               UNKNOWN        [loopback address redacted]
+ens3             UP             [guest address redacted]
+
+[Active service names]
+auditd.service
+
+[Security controls: status only]
+aa-status unavailable
+auditd: active
+suricata: inactive
+```
+
+- **Virtualization and interfaces.** Confirm the guest's network attachment in the VM manager. The virtualization label and interface state alone cannot establish isolation.
+- **Listening sockets.** Compare the actual report against the services you expect. Review each listener's bind scope and redact identifying addresses from shared output.
+- **Security controls.** In this example, `auditd: active` indicates a running service. Check loaded audit rules separately. Record AppArmor as unverified when its status tool is unavailable, and compare the inactive Suricata service with your guest's intended configuration.
+
 ## Hardening review areas
 
 1. **Attack surface:** Review guest-only services, listening ports, user accounts, privileges, file permissions, and unnecessary integrations.
